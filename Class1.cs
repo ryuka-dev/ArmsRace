@@ -39,7 +39,7 @@ namespace RandomWeaponPerLevel
     [BepInPlugin("kumo.sulfur.random_weapon_per_level", "Random Weapon Per Level", PluginVersion)]
     public sealed class Plugin : BaseUnityPlugin
     {
-        public const string PluginVersion = "1.0.4";
+        public const string PluginVersion = "1.0.5";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;

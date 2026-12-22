@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.5
+
+- Works on SULFUR 1.1 (tested on 1.1.1). With 1.0.4 the random pool came up empty there, so you never got a gun.
+- Fixed random rechambering on SULFUR 1.1.
+- Needs SULFUR 1.1 or newer. If you play an older version of the game, stay on 1.0.4.
+
 ## 1.0.4
 
 - Built for SULFUR 1.0.5.

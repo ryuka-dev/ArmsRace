@@ -89,6 +89,13 @@ The code is at [url=https://github.com/ryuka-dev/ArmsRace]ryuka-dev/ArmsRace[/ur
 
 [font=Arial Black][color=DarkOrange][size=5][b]Changelog[/b][/size][/color][/font]
 
+[color=RoyalBlue][b]1.0.5[/b][/color]
+
+[list]
+[*]Works on SULFUR 1.1 (tested on 1.1.1). With 1.0.4 the random pool came up empty there, so you never got a gun.[/*]
+[*]Fixed random rechambering on SULFUR 1.1.[/*]
+[*]Needs SULFUR 1.1 or newer. If you play an older version of the game, stay on 1.0.4.[/*]
+[/list]
 [color=RoyalBlue][b]1.0.4[/b][/color]
 
 [list]
