@@ -124,6 +124,7 @@ namespace RandomWeaponPerLevel
 
         // Keeps shotgun pellets on very fast guns from flooding the game with projectiles.
         private const float MaxRechamberProjectilesPerSecond = 80f;
+        private const float HandsInstanceLoadTimeoutSeconds = 10f;
 
         private static readonly CaliberTypes[] RechamberCalibers =
         {
@@ -1696,6 +1697,11 @@ namespace RandomWeaponPerLevel
             for (int i = 0; i < waitFrames; i++)
                 yield return null;
 
+            float loadDeadline = Time.unscaledTime + HandsInstanceLoadTimeoutSeconds;
+
+            while (ShouldWaitForHandsInstance(createdItem, loadDeadline))
+                yield return null;
+
             if (markedAtSpawn && createdItem == null)
                 yield break;
 
@@ -1810,6 +1816,11 @@ namespace RandomWeaponPerLevel
                 for (int frame = 0; frame < waitFrames; frame++)
                     yield return null;
 
+                float loadDeadline = Time.unscaledTime + HandsInstanceLoadTimeoutSeconds;
+
+                while (ShouldWaitForHandsInstance(createdItem, loadDeadline))
+                    yield return null;
+
                 if (createdItem == null)
                     break;
 
@@ -1865,6 +1876,30 @@ namespace RandomWeaponPerLevel
 
             MarkGeneratedWeapon(item, reason, levelSignature);
             return item;
+        }
+
+        // The game loads a gun's model asynchronously and keeps a null hands instance until it is there.
+        // Selecting the slot before that never makes the gun the player's current weapon, and the item
+        // has no compatible attachments yet.
+        private bool ShouldWaitForHandsInstance(InventoryItem item, float deadline)
+        {
+            if (item == null || transitionPending)
+                return false;
+
+            EquipmentManager equipmentManager = GetEquipmentManager();
+
+            if (equipmentManager == null ||
+                !equipmentManager.instancedItems.TryGetValue(item, out Holdable instance) ||
+                instance != null)
+            {
+                return false;
+            }
+
+            if (Time.unscaledTime < deadline)
+                return true;
+
+            Logger.LogWarning("The model of the generated weapon did not load in time: " + item.itemDefinition.displayName);
+            return false;
         }
 
         private void ApplyGeneratedWeaponUpgrades(InventoryItem item)
@@ -1923,8 +1958,7 @@ namespace RandomWeaponPerLevel
                 item.stats.SetSpreadAmountFromItem(item);
                 item.stats.SetDamageAmountFromItem(item);
 
-                GameObject instance = GetEquipmentManager()?.GetInstancedInventoryItem(item);
-                Weapon instancedWeapon = instance != null ? instance.GetComponent<Weapon>() : null;
+                Weapon instancedWeapon = GetEquipmentManager()?.GetInstancedInventoryItem(item) as Weapon;
 
                 if (instancedWeapon != null)
                 {
@@ -3192,7 +3226,7 @@ namespace RandomWeaponPerLevel
             if (requireAmmoMagazine.Value && weapon.iAmmoMax <= 0)
                 return false;
 
-            if (requireWeaponPrefab.Value && weapon.prefab == null)
+            if (requireWeaponPrefab.Value && !weapon.hasPrefab)
                 return false;
 
             if (weapon.slotType != SlotType.Weapon)
